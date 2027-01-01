@@ -614,34 +614,34 @@
 
   <!-- Barra flotante de herramientas de edición (solo visible en modo Editar) -->
   <div id="editToolbar" class="hidden" aria-label="Herramientas de formato">
-    <button type="button" class="et-btn" title="Deshacer" onmousedown="event.preventDefault()" onclick="applyEditCmd('undo')">
+    <button type="button" class="et-btn" title="Deshacer" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('undo')">
       <i data-lucide="undo-2" class="w-4 h-4"></i>
     </button>
-    <button type="button" class="et-btn" title="Rehacer" onmousedown="event.preventDefault()" onclick="applyEditCmd('redo')">
+    <button type="button" class="et-btn" title="Rehacer" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('redo')">
       <i data-lucide="redo-2" class="w-4 h-4"></i>
     </button>
     <span class="et-sep"></span>
-    <button type="button" class="et-btn font-bold" title="Negrita" onmousedown="event.preventDefault()" onclick="applyEditCmd('bold')">B</button>
-    <button type="button" class="et-btn italic" title="Cursiva" onmousedown="event.preventDefault()" onclick="applyEditCmd('italic')">I</button>
-    <button type="button" class="et-btn underline" title="Subrayado" onmousedown="event.preventDefault()" onclick="applyEditCmd('underline')">U</button>
+    <button type="button" class="et-btn font-bold" title="Negrita" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('bold')">B</button>
+    <button type="button" class="et-btn italic" title="Cursiva" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('italic')">I</button>
+    <button type="button" class="et-btn underline" title="Subrayado" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('underline')">U</button>
     <span class="et-sep"></span>
-    <button type="button" class="et-btn" title="Alinear izquierda" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyLeft')">
+    <button type="button" class="et-btn" title="Alinear izquierda" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyLeft')">
       <i data-lucide="align-left" class="w-4 h-4"></i>
     </button>
-    <button type="button" class="et-btn" title="Centrar" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyCenter')">
+    <button type="button" class="et-btn" title="Centrar" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyCenter')">
       <i data-lucide="align-center" class="w-4 h-4"></i>
     </button>
-    <button type="button" class="et-btn" title="Alinear derecha" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyRight')">
+    <button type="button" class="et-btn" title="Alinear derecha" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyRight')">
       <i data-lucide="align-right" class="w-4 h-4"></i>
     </button>
     <span class="et-sep"></span>
-    <button type="button" class="et-btn" title="Resaltar amarillo" onmousedown="event.preventDefault()" onclick="applyEditCmd('hiliteColor', '#fde047')">
+    <button type="button" class="et-btn" title="Resaltar amarillo" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('hiliteColor', '#fde047')">
       <i data-lucide="highlighter" class="w-4 h-4 text-yellow-300"></i>
     </button>
-    <button type="button" class="et-color" style="background:#0f172a" title="Texto negro" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#0f172a')"></button>
-    <button type="button" class="et-color" style="background:#dc2626" title="Texto rojo" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#dc2626')"></button>
-    <button type="button" class="et-color" style="background:#2563eb" title="Texto azul" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#2563eb')"></button>
-    <button type="button" class="et-color" style="background:#16a34a" title="Texto verde" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#16a34a')"></button>
+    <button type="button" class="et-color" style="background:#0f172a" title="Texto negro" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#0f172a')"></button>
+    <button type="button" class="et-color" style="background:#dc2626" title="Texto rojo" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#dc2626')"></button>
+    <button type="button" class="et-color" style="background:#2563eb" title="Texto azul" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#2563eb')"></button>
+    <button type="button" class="et-color" style="background:#16a34a" title="Texto verde" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#16a34a')"></button>
   </div>
 
   <!-- Paginación flotante única -->
@@ -1223,7 +1223,10 @@
       const totalSheets = Math.max(1, validSections.length);
       const sheets = [];
 
-      if (validSections.length > 0) {
+      // Verificar si docx-preview devolvió una sola sección gigante (> 1 hoja A4)
+      const isSingleTallSection = validSections.length === 1 && (validSections[0].scrollHeight > 1280);
+
+      if (validSections.length > 0 && !isSingleTallSection) {
         validSections.forEach((sec, idx) => {
           enhanceTocLeaders(sec);
           const sheetNum = idx + 1;
@@ -1303,6 +1306,132 @@
         }
 
         document.getElementById("docSize").textContent = `${totalSheets} ${totalSheets === 1 ? "hoja" : "hojas"} · ${formatBytes(file.size)}`;
+        setupPagination(sheets.map((s) => s.card));
+        enableSwipeNavigation(deck);
+      } else {
+        // Respaldo automático: dividir una sola sección larga en hojas A4 separadas
+        const measureBox = document.createElement("div");
+        measureBox.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;z-index:-1;";
+        document.body.appendChild(measureBox);
+
+        const refSec = validSections[0] || rawSectionsAll[0];
+        const refCS = refSec ? getComputedStyle(refSec) : null;
+        const natW = Math.max(580, Math.min(900, Math.round((refSec && parseFloat(refCS.width)) || 794)));
+        const natH = Math.round(natW * 1.4142);
+
+        const padT = refCS ? (parseFloat(refCS.paddingTop) || 56) : 56;
+        const padR = refCS ? (parseFloat(refCS.paddingRight) || 48) : 48;
+        const padB = refCS ? (parseFloat(refCS.paddingBottom) || 56) : 56;
+        const padL = refCS ? (parseFloat(refCS.paddingLeft) || 48) : 48;
+        const maxBodyH = Math.max(480, natH - padT - padB - 24);
+
+        const pagePayloads = [];
+        const createPagePayload = () => {
+          const pageEl = document.createElement("section");
+          pageEl.className = refSec ? refSec.className : "docx";
+          pageEl.style.cssText = `width:${natW}px;min-height:${natH}px;padding:${padT}px ${padR}px ${padB}px ${padL}px;background:#ffffff;color:#0f172a;box-sizing:border-box;position:relative;overflow:hidden;`;
+          const contentWrap = document.createElement("div");
+          contentWrap.className = "docx-page-content";
+          pageEl.appendChild(contentWrap);
+          measureBox.appendChild(pageEl);
+          return { pageEl, contentWrap, usedH: 0, count: 0 };
+        };
+
+        const sourceNodes = [];
+        const inner = refSec ? (refSec.querySelector("article") || refSec) : mount;
+        Array.from(inner.children).forEach((ch) => {
+          if (ch.tagName !== "STYLE") sourceNodes.push(ch);
+        });
+
+        let cur = createPagePayload();
+        pagePayloads.push(cur);
+
+        for (const el of sourceNodes) {
+          const clone = el.cloneNode(true);
+          const probe = clone.cloneNode(true);
+          probe.style.width = `${Math.max(200, natW - padL - padR)}px`;
+          cur.contentWrap.appendChild(probe);
+          const rect = probe.getBoundingClientRect();
+          const elH = Math.max(18, (rect.height || probe.offsetHeight || 24));
+          cur.contentWrap.removeChild(probe);
+
+          if (cur.usedH + elH > maxBodyH && cur.count > 0) {
+            cur = createPagePayload();
+            pagePayloads.push(cur);
+          }
+          cur.contentWrap.appendChild(clone);
+          cur.usedH += elH;
+          cur.count++;
+        }
+
+        if (pagePayloads.length > 1 && pagePayloads[pagePayloads.length - 1].count === 0) {
+          pagePayloads.pop();
+        }
+
+        const splitTotal = Math.max(1, pagePayloads.length);
+        pagePayloads.forEach((p, idx) => {
+          enhanceTocLeaders(p.pageEl);
+          const sheetNum = idx + 1;
+          fixFooterPageNumber(p.pageEl, sheetNum, splitTotal);
+
+          const card = document.createElement("section");
+          card.className = "sheet-card";
+          card.dataset.sheet = String(sheetNum);
+          card.innerHTML = `
+            <div class="sheet-head">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span class="font-mono-code font-semibold text-slate-100">Hoja ${sheetNum}</span>
+              </div>
+              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-slate-700/80">${sheetNum} / ${splitTotal}</span>
+            </div>
+          `;
+          const body = document.createElement("div");
+          body.className = "sheet-body";
+          const frame = document.createElement("div");
+          frame.className = "sheet-frame";
+          frame.appendChild(p.pageEl);
+          const foot = document.createElement("div");
+          foot.className = "sheet-foot";
+          foot.innerHTML = `<span>Documento · Hoja ${sheetNum} de ${splitTotal}</span><span class="font-mono-code">A4</span>`;
+
+          body.appendChild(frame);
+          card.appendChild(body);
+          card.appendChild(foot);
+          deck.appendChild(card);
+          sheets.push({ card, body, frame, pageEl: p.pageEl, natW, natH });
+        });
+
+        document.body.removeChild(measureBox);
+        container.innerHTML = "";
+        container.appendChild(deck);
+
+        const layoutSheets = () => {
+          const availW = Math.max(240, (deck.clientWidth || window.innerWidth - 20) - 12);
+          sheets.forEach(({ body, frame, pageEl, natW: w, natH: h }) => {
+            frame.style.transform = "none";
+            const realH = Math.max(h, pageEl.scrollHeight || pageEl.offsetHeight || h);
+            const scale = Math.min(1, availW / w);
+            frame.style.width = `${w}px`;
+            frame.style.height = `${realH}px`;
+            frame.style.transform = scale < 1 ? `scale(${scale})` : "none";
+            body.style.height = `${Math.ceil(realH * scale) + 20}px`;
+            body.style.paddingTop = "10px";
+          });
+        };
+
+        state.layoutCallback = layoutSheets;
+        layoutSheets();
+        requestAnimationFrame(layoutSheets);
+        setTimeout(layoutSheets, 200);
+
+        if (state.docxResizeObs) { try { state.docxResizeObs.disconnect(); } catch {} }
+        if (window.ResizeObserver) {
+          state.docxResizeObs = new ResizeObserver(() => layoutSheets());
+          state.docxResizeObs.observe(deck);
+        }
+
+        document.getElementById("docSize").textContent = `${splitTotal} ${splitTotal === 1 ? "hoja" : "hojas"} · ${formatBytes(file.size)}`;
         setupPagination(sheets.map((s) => s.card));
         enableSwipeNavigation(deck);
       }
@@ -2236,16 +2365,32 @@
           editBar.classList.toggle("hidden", !state.editMode);
           if (state.editMode && window.lucide) lucide.createIcons();
         }
-        container.querySelectorAll(getEditableSelector(state.ext)).forEach((el) => {
+        const nodes = container.querySelectorAll(getEditableSelector(state.ext));
+        nodes.forEach((el) => {
           if (state.editMode) {
             if (!el.dataset.origText) el.dataset.origText = el.textContent;
-            el.setAttribute("contenteditable", "true");
             el.setAttribute("spellcheck", "false");
+            // Evitar que el teclado salte al hacer scroll: solo activar edición con un toque limpio (sin arrastrar)
+            if (!el.dataset.tapBound) {
+              el.dataset.tapBound = "1";
+              let startY = 0;
+              el.addEventListener("touchstart", (ev) => { startY = ev.touches[0].clientY; }, { passive: true });
+              el.addEventListener("click", (ev) => {
+                if (!state.editMode) return;
+                if (ev.type === "click" && el.getAttribute("contenteditable") !== "true") {
+                  container.querySelectorAll('[contenteditable="true"]').forEach((other) => {
+                    if (other !== el) other.removeAttribute("contenteditable");
+                  });
+                  el.setAttribute("contenteditable", "true");
+                  el.focus();
+                }
+              });
+            }
           } else {
             el.removeAttribute("contenteditable");
           }
         });
-        toast(state.editMode ? "Toca cualquier texto para editar · Usa la barra inferior" : "Edición pausada");
+        toast(state.editMode ? "Toca un párrafo para editarlo (sin abrir el teclado al hacer scroll)" : "Edición pausada");
       }
     }
 
