@@ -57,6 +57,27 @@
   </script>
 
   <style>
+    @font-face { font-family: "Calibri"; font-weight: 400; font-style: normal; font-display: swap; src: local("Calibri"), url("https://cdn.jsdelivr.net/npm/@fontsource/carlito@5.3.1/files/carlito-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Calibri"; font-weight: 400; font-style: italic; font-display: swap; src: local("Calibri Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/carlito@5.3.1/files/carlito-latin-400-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Calibri"; font-weight: 700; font-style: normal; font-display: swap; src: local("Calibri Bold"), url("https://cdn.jsdelivr.net/npm/@fontsource/carlito@5.3.1/files/carlito-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Calibri"; font-weight: 700; font-style: italic; font-display: swap; src: local("Calibri Bold Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/carlito@5.3.1/files/carlito-latin-700-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Times New Roman"; font-weight: 400; font-style: normal; font-display: swap; src: local("Times New Roman"), url("https://cdn.jsdelivr.net/npm/@fontsource/tinos@5.3.1/files/tinos-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Times New Roman"; font-weight: 400; font-style: italic; font-display: swap; src: local("Times New Roman Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/tinos@5.3.1/files/tinos-latin-400-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Times New Roman"; font-weight: 700; font-style: normal; font-display: swap; src: local("Times New Roman Bold"), url("https://cdn.jsdelivr.net/npm/@fontsource/tinos@5.3.1/files/tinos-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Times New Roman"; font-weight: 700; font-style: italic; font-display: swap; src: local("Times New Roman Bold Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/tinos@5.3.1/files/tinos-latin-700-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Arial"; font-weight: 400; font-style: normal; font-display: swap; src: local("Arial"), url("https://cdn.jsdelivr.net/npm/@fontsource/arimo@5.3.1/files/arimo-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Arial"; font-weight: 400; font-style: italic; font-display: swap; src: local("Arial Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/arimo@5.3.1/files/arimo-latin-400-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Arial"; font-weight: 700; font-style: normal; font-display: swap; src: local("Arial Bold"), url("https://cdn.jsdelivr.net/npm/@fontsource/arimo@5.3.1/files/arimo-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Arial"; font-weight: 700; font-style: italic; font-display: swap; src: local("Arial Bold Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/arimo@5.3.1/files/arimo-latin-700-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Cambria"; font-weight: 400; font-style: normal; font-display: swap; src: local("Cambria"), url("https://cdn.jsdelivr.net/npm/@fontsource/caladea@5.3.1/files/caladea-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Cambria"; font-weight: 400; font-style: italic; font-display: swap; src: local("Cambria Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/caladea@5.3.1/files/caladea-latin-400-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Cambria"; font-weight: 700; font-style: normal; font-display: swap; src: local("Cambria Bold"), url("https://cdn.jsdelivr.net/npm/@fontsource/caladea@5.3.1/files/caladea-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Cambria"; font-weight: 700; font-style: italic; font-display: swap; src: local("Cambria Bold Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/caladea@5.3.1/files/caladea-latin-700-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Georgia"; font-weight: 400; font-style: normal; font-display: swap; src: local("Georgia"), url("https://cdn.jsdelivr.net/npm/@fontsource/gelasio@5.3.1/files/gelasio-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Georgia"; font-weight: 400; font-style: italic; font-display: swap; src: local("Georgia Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/gelasio@5.3.1/files/gelasio-latin-400-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Georgia"; font-weight: 700; font-style: normal; font-display: swap; src: local("Georgia Bold"), url("https://cdn.jsdelivr.net/npm/@fontsource/gelasio@5.3.1/files/gelasio-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Georgia"; font-weight: 700; font-style: italic; font-display: swap; src: local("Georgia Bold Italic"), url("https://cdn.jsdelivr.net/npm/@fontsource/gelasio@5.3.1/files/gelasio-latin-700-italic.woff2") format("woff2"); }
+
     :root {
       --bg: #0b0f17;
       --surface: #121826;
@@ -114,8 +135,7 @@
       justify-content: flex-start;
       gap: 6px;
       padding: 8px 12px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      flex-wrap: wrap;
       background: #182032;
       border-bottom: 1px solid rgba(245, 158, 11, 0.35);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
@@ -484,6 +504,7 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnUpdate" type="button" onclick="applyUpdate()" class="hidden px-3 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold animate-pulse">Actualizar</button>
       <button id="btnToggleRecents" type="button" onclick="toggleDrawer()" title="Recientes" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/60 transition relative">
         <i data-lucide="history" class="w-4 h-4"></i>
         <span id="recentDot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-sky-400"></span>
@@ -533,6 +554,8 @@
         <span id="btnThemeLabel">Tema</span>
       </button>
 
+      <button id="btnConvert" type="button" onclick="convertFile()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold">A PDF</button>
+      <button type="button" onclick="shareFile()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Compartir</button>
       <button id="btnEditMode" type="button" onclick="toggleEditMode()" title="Editar texto del documento" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 border border-amber-300/60 text-xs font-bold shadow-md shadow-amber-500/20 transition">
         <i data-lucide="pencil" class="w-4 h-4"></i>
         <span id="btnEditLabel">Editar</span>
@@ -555,6 +578,22 @@
 
   <!-- Barra de herramientas de edición (fija arriba, nunca tapada por el teclado) -->
   <div id="editToolbar" class="hidden" aria-label="Herramientas de formato">
+    <select class="et-btn" title="Tipo de letra" onchange="if (this.value) applyFont('font', this.value); this.selectedIndex = 0">
+      <option value="" style="color:#000">Fuente</option>
+      <option style="color:#000">Times New Roman</option>
+      <option style="color:#000">Arial</option>
+      <option style="color:#000">Calibri</option>
+      <option style="color:#000">Cambria</option>
+      <option style="color:#000">Georgia</option>
+    </select>
+    <select class="et-btn" title="Tamaño" onchange="if (this.value) applyFont('sz', Number(this.value), true); this.selectedIndex = 0">
+      <option value="" style="color:#000">Tamaño</option>
+      <option style="color:#000">10</option>
+      <option style="color:#000">11</option>
+      <option style="color:#000">12</option>
+      <option style="color:#000">14</option>
+      <option style="color:#000">16</option>
+    </select>
     <button type="button" class="et-btn" title="Deshacer" onpointerdown="event.preventDefault(); applyEditCmd('undo')">
       <i data-lucide="undo-2" class="w-4 h-4"></i>
     </button>
@@ -584,13 +623,6 @@
     </button>
     <button type="button" class="et-btn" title="Letra más pequeña" onpointerdown="event.preventDefault(); applyFont('sz', -1)">A−</button>
     <button type="button" class="et-btn" title="Letra más grande" onpointerdown="event.preventDefault(); applyFont('sz', 1)">A+</button>
-    <select class="et-btn" title="Tipo de letra" onchange="if (this.value) applyFont('font', this.value); this.selectedIndex = 0">
-      <option value="" style="color:#000">Fuente</option>
-      <option style="color:#000">Arial</option>
-      <option style="color:#000">Calibri</option>
-      <option style="color:#000">Times New Roman</option>
-      <option style="color:#000">Verdana</option>
-    </select>
     <button type="button" class="et-color" style="background:#0f172a" title="Texto negro" onpointerdown="event.preventDefault(); applyEditCmd('foreColor', '#0f172a')"></button>
     <button type="button" class="et-color" style="background:#dc2626" title="Texto rojo" onpointerdown="event.preventDefault(); applyEditCmd('foreColor', '#dc2626')"></button>
     <button type="button" class="et-color" style="background:#2563eb" title="Texto azul" onpointerdown="event.preventDefault(); applyEditCmd('foreColor', '#2563eb')"></button>
@@ -973,6 +1005,7 @@
       revokeUrls();
       clearPagination();
       state.file = file;
+      state.savedFile = null;
       state.fileName = file.name;
       state.ext = ext;
       state.plainText = "";
@@ -998,6 +1031,9 @@
       document.body.classList.remove("edit-mode");
       const canEdit = ["txt", "md", "markdown", "csv", "json", "xml", "html", "htm", "log", "docx", "pptx"].includes(ext);
       document.getElementById("btnEditMode").classList.toggle("hidden", !canEdit);
+      const conv = document.getElementById("btnConvert");
+      conv.classList.toggle("hidden", !["pdf", "docx", "pptx"].includes(ext));
+      conv.textContent = ext === "pdf" ? "A Word" : "A PDF";
       document.getElementById("btnSaveEdited").classList.add("hidden");
       const et = document.getElementById("editToolbar");
       if (et) et.classList.add("hidden");
@@ -1176,6 +1212,8 @@
       }
 
       setViewMode("viewer");
+      void mount.offsetHeight;
+      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 4000))]);
       await Promise.all(Array.from(mount.querySelectorAll("img")).map((im) => im.decode().catch(() => {})));
       if (token !== state.renderToken) return;
 
@@ -1369,15 +1407,14 @@
 
         const refSec = validSections[0] || rawSectionsAll[0];
         const refCS = refSec ? getComputedStyle(refSec) : null;
-        const natW = 794;
-        const natH = Math.round(natW * 1.4142); // 1123px exactos (A4 a 96dpi)
+        const natW = Math.round(parseFloat(refCS?.width) || 794);
+        const natH = Math.round(parseFloat(refCS?.minHeight) || natW * 1.4142);
+        const side = (v, d) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : d);
+        const padT = side(refCS?.paddingTop, 96), padR = side(refCS?.paddingRight, 96);
+        const padB = side(refCS?.paddingBottom, 96), padL = side(refCS?.paddingLeft, 96);
 
-        const padT = refCS ? Math.min(80, Math.max(36, parseFloat(refCS.paddingTop) || 56)) : 56;
-        const padR = refCS ? Math.min(80, Math.max(32, parseFloat(refCS.paddingRight) || 48)) : 48;
-        const padB = refCS ? Math.min(80, Math.max(36, parseFloat(refCS.paddingBottom) || 56)) : 56;
-        const padL = refCS ? Math.min(80, Math.max(32, parseFloat(refCS.paddingLeft) || 48)) : 48;
         const contentW = Math.max(320, natW - padL - padR);
-        const maxBodyH = Math.max(600, natH - padT - padB - 20);
+        const maxBodyH = natH - padT - padB;
 
         const pagePayloads = [];
         const createPagePayload = () => {
@@ -1487,7 +1524,7 @@
           frame.appendChild(p.pageEl);
           const foot = document.createElement("div");
           foot.className = "sheet-foot";
-          foot.innerHTML = `<span>Documento · Hoja ${sheetNum} de ${splitTotal}</span><span class="font-mono-code">A4</span>`;
+          foot.innerHTML = `<span>Documento · Hoja ${sheetNum} de ${splitTotal}</span><span class="font-mono-code">${Math.round(natW * 0.2646) / 10} × ${Math.round(natH * 0.2646) / 10} cm</span>`;
 
           body.appendChild(frame);
           card.appendChild(body);
@@ -2493,10 +2530,10 @@
     });
 
     // Aplica tamaño (en puntos) o tipo de letra al texto seleccionado
-    function applyFont(key, value) {
+    function applyFont(key, value, exact) {
       if (!lastRange || lastRange.collapsed || !lastRange.startContainer.isConnected) return toast("Selecciona texto primero");
       const base = lastRange.startContainer.parentElement;
-      if (key === "sz") value = Math.max(6, Math.round(parseFloat(getComputedStyle(base).fontSize) * 0.75) + value);
+      if (key === "sz" && !exact) value = Math.max(6, Math.round(parseFloat(getComputedStyle(base).fontSize) * 0.75) + value);
       const span = document.createElement("span");
       const prop = key === "sz" ? "fontSize" : "fontFamily";
       span.appendChild(lastRange.extractContents());
@@ -3015,7 +3052,9 @@
         dirty.forEach((path) => zip.file(path, new XMLSerializer().serializeToString(docs.get(path))));
         const mime = "application/vnd.openxmlformats-officedocument." +
           (isDocx ? "wordprocessingml.document" : "presentationml.presentation");
-        triggerDownload(await zip.generateAsync({ type: "blob", mimeType: mime, compression: "DEFLATE" }), outName);
+        const saved = await zip.generateAsync({ type: "blob", mimeType: mime, compression: "DEFLATE" });
+        state.savedFile = new File([saved], outName, { type: mime });
+        triggerDownload(saved, outName);
         if (!failed) state.dirty = false;
         toast(failed ? `Guardado con ${jobs.length} cambio(s). ${failed} no se pudo aplicar` : `Guardado (${jobs.length} cambio(s)): ${outName}`);
       } catch (err) {
@@ -3043,8 +3082,144 @@
     });
 
     if ("serviceWorker" in navigator && location.protocol === "https:") {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
     }
+
+    const loadScript = (src) => new Promise((ok, fail) => {
+      if (document.querySelector(`script[src="${src}"]`)) return ok();
+      const el = document.createElement("script");
+      el.src = src; el.onload = ok;
+      el.onerror = () => { el.remove(); fail(new Error("sin conexión")); };
+      document.head.appendChild(el);
+    });
+
+    // Panel final: el toque del usuario es necesario para abrir el menú de compartir
+    function offerFile(file) {
+      document.getElementById("offer")?.remove();
+      const box = document.createElement("div");
+      box.id = "offer";
+      box.className = "fixed inset-x-3 bottom-4 z-50 rounded-2xl bg-slate-900 border border-slate-600 p-4 shadow-2xl text-center";
+      const canShare = navigator.canShare?.({ files: [file] });
+      box.innerHTML = `<p class="text-xs text-slate-200 mb-3 truncate">${esc(file.name)}</p>
+        ${canShare ? '<button data-a="share" class="px-4 py-2 mr-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Enviar (WhatsApp y más)</button>' : '<p class="text-[11px] text-amber-300 mb-3">Este navegador no envía este tipo de archivo. Descárgalo y adjúntalo en WhatsApp.</p>'}
+        <button data-a="down" class="px-4 py-2 mr-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold">Descargar</button>
+        <button data-a="close" class="px-3 py-2 text-xs text-slate-400">Cerrar</button>`;
+      box.onclick = async (e) => {
+        const action = e.target.dataset.a;
+        if (!action) return;
+        if (action === "share") { try { await navigator.share({ files: [file] }); } catch { return; } }
+        if (action === "down") triggerDownload(file, file.name);
+        box.remove();
+      };
+      document.body.appendChild(box);
+    }
+
+    const baseName = () => state.fileName.replace(/\.[^.]+$/, "");
+
+    async function sheetsToPdf() {
+      await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+      await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js");
+      if (state.editMode) toggleEditMode();
+      applySearch("");
+      const pages = Array.from(document.querySelectorAll("#docArticle .sheet-frame > *"));
+      if (!pages.length) throw new Error("no hay hojas para convertir");
+      let pdf;
+      for (let i = 0; i < pages.length; i++) {
+        toast(`Creando PDF ${i + 1}/${pages.length}...`);
+        const canvas = await html2canvas(pages[i], { scale: 2, useCORS: true, backgroundColor: "#ffffff",
+          onclone: (d) => d.querySelectorAll(".sheet-frame").forEach((f) => (f.style.transform = "none")) });
+        const w = pages[i].offsetWidth * 0.75, h = pages[i].offsetHeight * 0.75;
+        const dir = w > h ? "l" : "p";
+        if (pdf) pdf.addPage([w, h], dir);
+        else pdf = new window.jspdf.jsPDF({ unit: "pt", format: [w, h], orientation: dir, compress: true });
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, w, h);
+      }
+      return new File([pdf.output("blob")], `${baseName()}.pdf`, { type: "application/pdf" });
+    }
+
+    async function pdfToDocx() {
+      const pages = state.pdfTexts || [];
+      if (!pages.some((t) => t.trim())) throw new Error("es un PDF escaneado, no tiene texto");
+      const para = (t) => `<w:p><w:r><w:t xml:space="preserve">${xmlEscape(t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ""))}</w:t></w:r></w:p>`;
+      const body = pages.map((page) => {
+        const lines = page.split("\n").map((l) => l.trim()).filter(Boolean);
+        const long = Math.max(0, ...lines.map((l) => l.length)) * 0.75;
+        const out = [];
+        let cur = "";
+        for (const l of lines) {
+          cur += (cur ? " " : "") + l;
+          if (/[.:;?!]$/.test(l) || l.length < long) { out.push(cur); cur = ""; }
+        }
+        if (cur) out.push(cur);
+        return out.map(para).join("");
+      }).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+      const Zip = await window.__ensureJSZip();
+      const zip = new Zip();
+      const ct = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${ct}.main+xml"/></Types>`);
+      zip.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      zip.file("word/document.xml", `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`);
+      return new File([await zip.generateAsync({ type: "blob", mimeType: ct })], `${baseName()}.docx`, { type: ct });
+    }
+
+    async function convertFile() {
+      try {
+        offerFile(state.ext === "pdf" ? await pdfToDocx() : await sheetsToPdf());
+      } catch (err) {
+        toast("No se pudo convertir: " + err.message);
+      }
+    }
+
+    function shareFile() {
+      if (!state.file) return;
+      if (state.dirty) return toast("Primero pulsa Guardar");
+      if (!navigator.canShare?.({ files: [state.savedFile || state.file] }) && ["docx", "pptx"].includes(state.ext)) {
+        toast("WhatsApp desde la web no recibe este formato: se enviará como PDF");
+        return convertFile();
+      }
+      offerFile(state.savedFile || state.file);
+    }
+
+    // Archivos recibidos desde "Compartir" (Android) o "Abrir con" (PC)
+    async function openShared() {
+      if (!location.search.includes("compartido") || !window.caches) return;
+      const cache = await caches.open("shared-file");
+      const res = await cache.match("file");
+      history.replaceState(null, "", location.pathname);
+      if (!res) return;
+      await cache.delete("file");
+      openFile(new File([await res.blob()], decodeURIComponent(res.headers.get("x-name"))));
+    }
+    openShared();
+
+    // Aviso de versión nueva: compara la copia instalada con la publicada
+    let newVersion = null;
+    async function checkUpdate() {
+      if (!window.caches || !navigator.onLine) return;
+      try {
+        const installed = await caches.match("./");
+        if (!installed) return;
+        const res = await fetch("index.html?check=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const text = await res.clone().text();
+        if (text === (await installed.text())) return;
+        newVersion = res;
+        document.getElementById("btnUpdate").classList.remove("hidden");
+      } catch {}
+    }
+    async function applyUpdate() {
+      if (!newVersion || !canDiscard()) return;
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name);
+        if (await cache.match("./")) await cache.put("./", newVersion.clone());
+      }
+      location.reload();
+    }
+    navigator.serviceWorker?.ready.then(() => setTimeout(checkUpdate, 2000));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
+    window.launchQueue?.setConsumer(async (params) => {
+      if (params.files?.length && canDiscard()) openFile(await params.files[0].getFile());
+    });
 
     updateRecentDot();
     if (window.lucide) lucide.createIcons();
