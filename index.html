@@ -554,7 +554,7 @@
         <span id="btnThemeLabel">Tema</span>
       </button>
 
-      <button id="btnConvert" type="button" onclick="convertFile()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold">A PDF</button>
+      <button id="btnConvert" type="button" onclick="convertFile()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold active:scale-95 active:bg-rose-700 transition">A PDF</button>
       <button type="button" onclick="shareFile()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Compartir</button>
       <button id="btnEditMode" type="button" onclick="toggleEditMode()" title="Editar texto del documento" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 border border-amber-300/60 text-xs font-bold shadow-md shadow-amber-500/20 transition">
         <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -968,7 +968,12 @@
       if (ok) state.dirty = false;
       return ok;
     }
-    document.getElementById("viewerContainer").addEventListener("input", () => (state.dirty = true));
+    let reflowTimer;
+    document.getElementById("viewerContainer").addEventListener("input", () => {
+      state.dirty = true;
+      clearTimeout(reflowTimer);
+      if (state.ext === "docx") reflowTimer = setTimeout(reflowPages, 400);
+    });
     window.addEventListener("beforeunload", (e) => { if (state.dirty) e.preventDefault(); });
 
     function onFileInput(e) {
@@ -1416,7 +1421,8 @@
         const padB = side(refCS?.paddingBottom, 96), padL = side(refCS?.paddingLeft, 96);
 
         const contentW = Math.max(320, natW - padL - padR);
-        const maxBodyH = natH - padT - padB;
+        const extra = (sel) => { const n = refSec?.querySelector(sel); return n ? Math.max(0, n.offsetHeight + parseFloat(getComputedStyle(n).marginTop) + parseFloat(getComputedStyle(n).marginBottom)) : 0; };
+        const maxBodyH = natH - padT - padB - extra(":scope > header") - extra(":scope > footer");
 
         const pagePayloads = [];
         const createPagePayload = () => {
@@ -1426,7 +1432,11 @@
           const contentWrap = document.createElement("div");
           contentWrap.className = "docx-page-content";
           contentWrap.style.cssText = `width:${contentW}px;margin:0;padding:0;`;
+          contentWrap.style.flex = "1 0 auto";
+          const head = refSec?.querySelector(":scope > header"), foot = refSec?.querySelector(":scope > footer");
+          if (head) pageEl.appendChild(head.cloneNode(true));
           pageEl.appendChild(contentWrap);
+          if (foot) pageEl.appendChild(foot.cloneNode(true));
           measureBox.appendChild(pageEl);
           return { pageEl, contentWrap, usedH: 0, count: 0 };
         };
@@ -2717,8 +2727,8 @@
       head.setStart(el, 0);
       head.setEnd(sel.anchorNode, sel.anchorOffset);
       if (head.toString()) return false;
-      let prev = el.previousElementSibling;
-      while (prev && prev.dataset.joined) prev = prev.previousElementSibling;
+      let prev = previousBlock(el);
+      while (prev && prev.dataset.joined) prev = previousBlock(prev);
       if (!prev || prev.tagName !== "P") return false;
       // Línea en blanco: se elimina sin unir nada
       if (!prev.textContent && !prev.querySelector("img, svg, table")) {
@@ -2751,6 +2761,65 @@
       return true;
     }
 
+    // Pasa a la hoja siguiente lo que ya no cabe, como en Word
+    function reflowPages() {
+      const deck = document.getElementById("docArticle");
+      if (!deck) return;
+      const sel = window.getSelection();
+      const caret = sel.rangeCount && deck.contains(sel.anchorNode) ? [sel.anchorNode, sel.anchorOffset] : null;
+      const bodyOf = (card) => card.querySelector(".docx-page-content, .sheet-frame article");
+      const cards = Array.from(deck.querySelectorAll(".sheet-card"));
+      let added = false, moved = false;
+      for (let i = 0; i < cards.length && i < 500; i++) {
+        const page = cards[i].querySelector(".sheet-frame > *"), body = bodyOf(cards[i]);
+        if (!body) continue;
+        const limit = (parseFloat(page.style.minHeight || getComputedStyle(page).minHeight) || 1123) + 2;
+        while (page.offsetHeight > limit && body.children.length > 1) {
+          if (!cards[i + 1]) {
+            const card = cards[i].cloneNode(true);
+            bodyOf(card).innerHTML = "";
+            cards[i].after(card);
+            cards.push(card);
+            added = true;
+          }
+          bodyOf(cards[i + 1]).prepend(body.lastElementChild);
+          moved = true;
+        }
+      }
+      if (added) {
+        cards.forEach((card, i) => {
+          const badge = card.querySelector(".sheet-head > span:last-child");
+          if (badge) badge.textContent = `${i + 1} / ${cards.length}`;
+        });
+        setupPagination(cards);
+      }
+      state.layoutCallback = () => cards.forEach((card) => {
+        const body = card.querySelector(".sheet-body"), frame = card.querySelector(".sheet-frame"), page = frame.firstElementChild;
+        const w = page.offsetWidth, h = page.offsetHeight;
+        if (!w) return;
+        const scale = Math.min(1, Math.max(240, deck.clientWidth - 12) / w);
+        frame.style.width = `${w}px`;
+        frame.style.height = `${h}px`;
+        frame.style.transform = scale < 1 ? `scale(${scale})` : "none";
+        body.style.height = `${Math.ceil(h * scale) + 20}px`;
+      });
+      state.docxResizeObs?.disconnect();
+      state.layoutCallback();
+      if (moved && caret && caret[0].isConnected) {
+        const host = (caret[0].nodeType === 1 ? caret[0] : caret[0].parentElement).closest("[data-tap-bound]");
+        host?.focus();
+        sel.collapse(caret[0], caret[1]);
+        host?.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    // Bloque anterior, aunque esté al final de la hoja previa
+    function previousBlock(el) {
+      if (el.previousElementSibling) return el.previousElementSibling;
+      const before = el.closest(".sheet-card")?.previousElementSibling;
+      return before?.querySelector(".docx-page-content, .sheet-frame article")?.lastElementChild || null;
+    }
+
     function splitAtCaret(el) {
       const sel = window.getSelection();
       if (!sel.rangeCount || !el.contains(sel.anchorNode)) return;
@@ -2769,7 +2838,7 @@
       startEditing(next);
       sel.collapse(next, 0);
       state.dirty = true;
-      if (state.layoutCallback) state.layoutCallback();
+      reflowPages();
     }
 
     // Divide un párrafo del XML en la posición indicada; hereda estilo y viñeta
@@ -2990,7 +3059,8 @@
         const paragraphs = isDocx ? Array.from((await load("word/document.xml")).getElementsByTagName("w:p")) : null;
 
         const found = new Map(), merged = new Set();
-        for (const el of editableNodes()) {
+        const order = editableNodes();
+        for (const el of order) {
           const snap = snapshots.get(el);
           if (!snap) continue;
           const k = key(textOf(snap.chars));
@@ -3001,7 +3071,7 @@
           let after = readChars(el);
           const cuts = [];
           const joins = [];
-          for (let n = el.nextElementSibling; n && (n.dataset.cont || n.dataset.joined); n = n.nextElementSibling) {
+          for (let x = order.indexOf(el) + 1, n = order[x]; n && (n.dataset.cont || n.dataset.joined); n = order[++x]) {
             if (n.dataset.joined === "blank") continue;
             if (n.dataset.joined) { joins.push(n); continue; }
             cuts.push(after.length);
@@ -3133,7 +3203,7 @@
       if (!pages.length) throw new Error("no hay hojas para convertir");
       let pdf;
       for (let i = 0; i < pages.length; i++) {
-        toast(`Creando PDF ${i + 1}/${pages.length}...`);
+        busy(`Creando PDF: hoja ${i + 1} de ${pages.length}`);
         const canvas = await html2canvas(pages[i], { scale: 2, useCORS: true, backgroundColor: "#ffffff",
           onclone: (d) => d.querySelectorAll(".sheet-frame").forEach((f) => (f.style.transform = "none")) });
         const w = pages[i].offsetWidth * 0.75, h = pages[i].offsetHeight * 0.75;
@@ -3170,11 +3240,32 @@
       return new File([await zip.generateAsync({ type: "blob", mimeType: ct })], `${baseName()}.docx`, { type: ct });
     }
 
+    function busy(text) {
+      let el = document.getElementById("busy");
+      if (!text) return el?.remove();
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "busy";
+        el.className = "fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/85";
+        el.innerHTML = '<div class="w-12 h-12 rounded-full border-4 border-sky-400 border-t-transparent animate-spin"></div><p class="text-sm font-bold text-white"></p>';
+        document.body.appendChild(el);
+      }
+      el.querySelector("p").textContent = text;
+    }
+
+    let converting = false;
     async function convertFile() {
+      if (converting) return;
+      converting = true;
+      busy("Convirtiendo, espera un momento...");
+      await new Promise((r) => setTimeout(r, 80));
       try {
         offerFile(state.ext === "pdf" ? await pdfToDocx() : await sheetsToPdf());
       } catch (err) {
         toast("No se pudo convertir: " + err.message);
+      } finally {
+        busy("");
+        converting = false;
       }
     }
 
