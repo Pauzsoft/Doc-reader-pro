@@ -1229,16 +1229,20 @@
       const sheets = [];
 
       // Verificar si alguna sección supera la altura real de una hoja A4
+      // Clonamos temporalmente los estilos dentro de un contenedor con ancho A4 fijo para medir sin errores
       const isSectionTooTall = (sec) => {
         if (!sec) return false;
         const w = parseFloat(getComputedStyle(sec).width) || sec.offsetWidth || 794;
         const a4H = Math.round(w * 1.4142);
         const realH = Math.max(sec.scrollHeight || 0, sec.offsetHeight || 0, sec.getBoundingClientRect().height || 0);
-        return realH > a4H * 1.05;
+        return realH > a4H * 1.03;
       };
 
+      // Si hay una sola sección pero mucho texto (más de 1600 caracteres), o si alguna sección supera A4, forzar división
+      const totalTextLen = (mount.innerText || "").trim().length;
       const needsManualSplit =
         validSections.length === 0 ||
+        (validSections.length === 1 && totalTextLen > 1600) ||
         validSections.some((sec) => isSectionTooTall(sec));
 
       if (!needsManualSplit) {
@@ -1327,19 +1331,20 @@
         // Paginación A4 forzada y exacta: ninguna hoja puede exceder la altura A4
         const measureBox = document.createElement("div");
         measureBox.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;z-index:-1;";
+        styleTags.forEach((st) => measureBox.appendChild(st.cloneNode(true)));
         document.body.appendChild(measureBox);
 
         const refSec = validSections[0] || rawSectionsAll[0];
         const refCS = refSec ? getComputedStyle(refSec) : null;
-        const natW = Math.max(580, Math.min(820, Math.round((refSec && parseFloat(refCS.width)) || 794)));
-        const natH = Math.round(natW * 1.4142);
+        const natW = 794;
+        const natH = Math.round(natW * 1.4142); // 1123px exactos (A4 a 96dpi)
 
         const padT = refCS ? Math.min(80, Math.max(36, parseFloat(refCS.paddingTop) || 56)) : 56;
         const padR = refCS ? Math.min(80, Math.max(32, parseFloat(refCS.paddingRight) || 48)) : 48;
         const padB = refCS ? Math.min(80, Math.max(36, parseFloat(refCS.paddingBottom) || 56)) : 56;
         const padL = refCS ? Math.min(80, Math.max(32, parseFloat(refCS.paddingLeft) || 48)) : 48;
         const contentW = Math.max(320, natW - padL - padR);
-        const maxBodyH = Math.max(600, natH - padT - padB - 16);
+        const maxBodyH = Math.max(600, natH - padT - padB - 20);
 
         const pagePayloads = [];
         const createPagePayload = () => {
