@@ -2675,6 +2675,18 @@
       let prev = el.previousElementSibling;
       while (prev && prev.dataset.joined) prev = prev.previousElementSibling;
       if (!prev || prev.tagName !== "P") return false;
+      // Línea en blanco: se elimina sin unir nada
+      if (!prev.textContent && !prev.querySelector("img, svg, table")) {
+        if (prev.dataset.cont) prev.remove();
+        else {
+          if (!snapshots.has(el)) return false;
+          prev.dataset.joined = "blank";
+          prev.style.display = "none";
+          el.dataset.dropBlank = Number(el.dataset.dropBlank || 0) + 1;
+        }
+        state.dirty = true;
+        return true;
+      }
       bindEditable(prev);
       if (!el.dataset.cont && !snapshots.has(el)) return false;
       if (!prev.dataset.cont && !snapshots.has(prev)) snapshots.set(prev, { chars: readChars(prev), align: prev.style.textAlign });
@@ -2895,6 +2907,10 @@
     async function saveEditedFile() {
       if (!state.file) return;
       const outName = getEditedFileName(state.fileName);
+      if (state.ext === "docx" || state.ext === "pptx") {
+        document.getElementById("searchInput").value = "";
+        applySearch("");
+      }
 
       if (isPlainEditable(state.ext)) {
         const ta = document.getElementById("editTextarea");
@@ -2941,12 +2957,13 @@
           const cuts = [];
           const joins = [];
           for (let n = el.nextElementSibling; n && (n.dataset.cont || n.dataset.joined); n = n.nextElementSibling) {
+            if (n.dataset.joined === "blank") continue;
             if (n.dataset.joined) { joins.push(n); continue; }
             cuts.push(after.length);
             after = after.concat(readChars(n));
           }
           const aligned = el.style.textAlign !== snap.align ? el.style.textAlign : "";
-          if (!aligned && !cuts.length && !joins.length && JSON.stringify(after) === JSON.stringify(snap.chars)) continue;
+          if (!aligned && !cuts.length && !joins.length && !el.dataset.dropBlank && JSON.stringify(after) === JSON.stringify(snap.chars)) continue;
 
           const path = isDocx ? "word/document.xml" : el.dataset.slide;
           const par = isDocx
@@ -2955,7 +2972,7 @@
           const texts = par ? textsOf(par) : [];
           const xmlText = Array.from(texts.map((t) => t.textContent).join(""), norm).join("");
           if (!texts.length || xmlText !== textOf(snap.chars)) { failed++; continue; }
-          jobs.push({ par, texts, before: snap.chars, after, aligned, path, cuts, joins });
+          jobs.push({ par, texts, before: snap.chars, after, aligned, path, cuts, joins, drop: Number(el.dataset.dropBlank || 0) });
         }
 
         // Las uniones se resuelven cuando ya se conocen todos los párrafos
@@ -2979,6 +2996,13 @@
             if (!pPr) pPr = job.par.insertBefore(job.par.ownerDocument.createElementNS(job.par.namespaceURI, p + ":pPr"), job.par.firstChild);
             if (isDocx) setChild(pPr, "w:jc", { "w:val": job.aligned }, W_PORDER);
             else pPr.setAttribute("algn", { left: "l", center: "ctr", right: "r" }[job.aligned]);
+          }
+          for (let k = 0; k < job.drop; k++) {
+            const blank = job.par.previousElementSibling;
+            if (!blank || blank.localName !== "p" || textsOf(blank).some((t) => t.textContent) ||
+              blank.getElementsByTagName("w:drawing").length || blank.getElementsByTagName("w:sectPr").length ||
+              blank.getElementsByTagName("w:br").length) break;
+            blank.remove();
           }
           for (const cut of job.cuts.slice().reverse()) splitParagraph(job.par, cut);
           dirty.add(job.path);
