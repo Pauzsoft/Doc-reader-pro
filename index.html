@@ -102,60 +102,65 @@
       outline-offset: 1px;
     }
 
-    /* Barra flotante de herramientas de edición */
+    /* Barra de herramientas de edición fija arriba (nunca tapada por el teclado) */
     #editToolbar {
-      position: fixed;
-      left: 50%;
-      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%);
-      z-index: 46;
-      max-width: min(96vw, 480px);
+      position: relative;
+      z-index: 25;
+      width: 100%;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 6px 8px;
-      border-radius: 999px;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 8px 12px;
       overflow-x: auto;
       scrollbar-width: none;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      background: #182032;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     }
     #editToolbar::-webkit-scrollbar { display: none; }
     #editToolbar.hidden { display: none !important; }
     .et-btn {
       flex: 0 0 auto;
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: #f8fafc;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 14px;
       font-weight: 700;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: all 0.15s ease;
     }
-    .et-btn:active { transform: scale(0.92); background: rgba(245, 158, 11, 0.3); }
+    .et-btn:active { transform: scale(0.94); }
+    .et-btn.is-active {
+      background: #f59e0b !important;
+      color: #0b0f17 !important;
+      border-color: #fde68a !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+    }
     .et-sep {
       flex: 0 0 auto;
       width: 1px;
-      height: 18px;
-      background: rgba(148, 163, 184, 0.25);
+      height: 20px;
+      background: rgba(148, 163, 184, 0.28);
       margin: 0 2px;
     }
     .et-color {
       flex: 0 0 auto;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.5);
       cursor: pointer;
+      transition: transform 0.12s ease;
     }
+    .et-color:active { transform: scale(0.9); }
 
     #editTextarea {
       width: 100%;
@@ -546,6 +551,38 @@
     </div>
   </div>
 
+  <!-- Barra de herramientas de edición (fija arriba, nunca tapada por el teclado) -->
+  <div id="editToolbar" class="hidden" aria-label="Herramientas de formato">
+    <button type="button" class="et-btn" title="Deshacer" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('undo')">
+      <i data-lucide="undo-2" class="w-4 h-4"></i>
+    </button>
+    <button type="button" class="et-btn" title="Rehacer" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('redo')">
+      <i data-lucide="redo-2" class="w-4 h-4"></i>
+    </button>
+    <span class="et-sep"></span>
+    <button id="etBold" type="button" class="et-btn font-bold" title="Negrita" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('bold')">B</button>
+    <button id="etItalic" type="button" class="et-btn italic" title="Cursiva" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('italic')">I</button>
+    <button id="etUnderline" type="button" class="et-btn underline" title="Subrayado" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('underline')">U</button>
+    <span class="et-sep"></span>
+    <button id="etLeft" type="button" class="et-btn" title="Alinear izquierda" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyLeft')">
+      <i data-lucide="align-left" class="w-4 h-4"></i>
+    </button>
+    <button id="etCenter" type="button" class="et-btn" title="Centrar" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyCenter')">
+      <i data-lucide="align-center" class="w-4 h-4"></i>
+    </button>
+    <button id="etRight" type="button" class="et-btn" title="Alinear derecha" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyRight')">
+      <i data-lucide="align-right" class="w-4 h-4"></i>
+    </button>
+    <span class="et-sep"></span>
+    <button type="button" class="et-btn" title="Resaltar amarillo" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('hiliteColor', '#fde047')">
+      <i data-lucide="highlighter" class="w-4 h-4 text-yellow-300"></i>
+    </button>
+    <button type="button" class="et-color" style="background:#0f172a" title="Texto negro" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#0f172a')"></button>
+    <button type="button" class="et-color" style="background:#dc2626" title="Texto rojo" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#dc2626')"></button>
+    <button type="button" class="et-color" style="background:#2563eb" title="Texto azul" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#2563eb')"></button>
+    <button type="button" class="et-color" style="background:#16a34a" title="Texto verde" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#16a34a')"></button>
+  </div>
+
   <!-- Área principal -->
   <main id="dropZone" class="flex-1 overflow-y-auto relative px-2.5 sm:px-6 py-4 safe-bottom">
 
@@ -611,38 +648,6 @@
     <div id="viewerContainer" class="hidden max-w-4xl mx-auto"></div>
 
   </main>
-
-  <!-- Barra flotante de herramientas de edición (solo visible en modo Editar) -->
-  <div id="editToolbar" class="hidden" aria-label="Herramientas de formato">
-    <button type="button" class="et-btn" title="Deshacer" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('undo')">
-      <i data-lucide="undo-2" class="w-4 h-4"></i>
-    </button>
-    <button type="button" class="et-btn" title="Rehacer" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('redo')">
-      <i data-lucide="redo-2" class="w-4 h-4"></i>
-    </button>
-    <span class="et-sep"></span>
-    <button type="button" class="et-btn font-bold" title="Negrita" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('bold')">B</button>
-    <button type="button" class="et-btn italic" title="Cursiva" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('italic')">I</button>
-    <button type="button" class="et-btn underline" title="Subrayado" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('underline')">U</button>
-    <span class="et-sep"></span>
-    <button type="button" class="et-btn" title="Alinear izquierda" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyLeft')">
-      <i data-lucide="align-left" class="w-4 h-4"></i>
-    </button>
-    <button type="button" class="et-btn" title="Centrar" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyCenter')">
-      <i data-lucide="align-center" class="w-4 h-4"></i>
-    </button>
-    <button type="button" class="et-btn" title="Alinear derecha" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('justifyRight')">
-      <i data-lucide="align-right" class="w-4 h-4"></i>
-    </button>
-    <span class="et-sep"></span>
-    <button type="button" class="et-btn" title="Resaltar amarillo" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('hiliteColor', '#fde047')">
-      <i data-lucide="highlighter" class="w-4 h-4 text-yellow-300"></i>
-    </button>
-    <button type="button" class="et-color" style="background:#0f172a" title="Texto negro" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#0f172a')"></button>
-    <button type="button" class="et-color" style="background:#dc2626" title="Texto rojo" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#dc2626')"></button>
-    <button type="button" class="et-color" style="background:#2563eb" title="Texto azul" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#2563eb')"></button>
-    <button type="button" class="et-color" style="background:#16a34a" title="Texto verde" ontouchstart="event.preventDefault()" onmousedown="event.preventDefault()" onclick="applyEditCmd('foreColor', '#16a34a')"></button>
-  </div>
 
   <!-- Paginación flotante única -->
   <nav id="pageNav" class="hidden" aria-label="Navegación de páginas">
@@ -1223,8 +1228,16 @@
       const totalSheets = Math.max(1, validSections.length);
       const sheets = [];
 
-      // Verificar si docx-preview devolvió una sola sección gigante (> 1 hoja A4)
-      const isSingleTallSection = validSections.length === 1 && (validSections[0].scrollHeight > 1280);
+      // Verificar de forma confiable si docx-preview devolvió una sola sección larga (> 1 hoja A4)
+      let isSingleTallSection = false;
+      if (validSections.length === 1) {
+        const ref = validSections[0];
+        const refW = parseFloat(getComputedStyle(ref).width) || ref.offsetWidth || 794;
+        const a4H = Math.round(refW * 1.4142);
+        const realH = Math.max(ref.scrollHeight || 0, ref.offsetHeight || 0, ref.getBoundingClientRect().height || 0);
+        // Si es más alta que ~1.12 veces una hoja A4, la dividimos en hojas separadas
+        if (realH > a4H * 1.12) isSingleTallSection = true;
+      }
 
       if (validSections.length > 0 && !isSingleTallSection) {
         validSections.forEach((sec, idx) => {
@@ -1309,7 +1322,6 @@
         setupPagination(sheets.map((s) => s.card));
         enableSwipeNavigation(deck);
       } else {
-        // Respaldo automático: dividir una sola sección larga en hojas A4 separadas
         const measureBox = document.createElement("div");
         measureBox.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;z-index:-1;";
         document.body.appendChild(measureBox);
@@ -1338,10 +1350,19 @@
         };
 
         const sourceNodes = [];
-        const inner = refSec ? (refSec.querySelector("article") || refSec) : mount;
-        Array.from(inner.children).forEach((ch) => {
-          if (ch.tagName !== "STYLE") sourceNodes.push(ch);
-        });
+        const collectBlocks = (root) => {
+          Array.from(root.children).forEach((ch) => {
+            const tag = ch.tagName;
+            if (tag === "STYLE" || tag === "SCRIPT" || tag === "HEADER" || tag === "FOOTER") return;
+            // Si docx-preview envolvió el contenido en un <article> o <div> contenedor con muchos hijos, bajamos un nivel
+            if ((tag === "ARTICLE" || tag === "DIV" || tag === "MAIN") && ch.children.length > 1) {
+              collectBlocks(ch);
+            } else {
+              sourceNodes.push(ch);
+            }
+          });
+        };
+        collectBlocks(refSec || mount);
 
         let cur = createPagePayload();
         pagePayloads.push(cur);
@@ -2308,11 +2329,44 @@
       return ["txt", "md", "markdown", "csv", "json", "xml", "html", "htm", "log"].includes(ext);
     }
 
+    function updateEditToolbarState() {
+      if (!state.editMode) return;
+      const map = [
+        ["etBold", "bold"],
+        ["etItalic", "italic"],
+        ["etUnderline", "underline"],
+        ["etLeft", "justifyLeft"],
+        ["etCenter", "justifyCenter"],
+        ["etRight", "justifyRight"]
+      ];
+      for (const [id, cmd] of map) {
+        const btn = document.getElementById(id);
+        if (!btn) continue;
+        let active = false;
+        try { active = document.queryCommandState(cmd); } catch {}
+        btn.classList.toggle("is-active", Boolean(active));
+      }
+    }
+
+    document.addEventListener("selectionchange", () => {
+      if (state.editMode) updateEditToolbarState();
+    });
+
     function applyEditCmd(cmd, value = null) {
+      const sel = window.getSelection();
+      const hasEditableFocus =
+        document.activeElement?.isContentEditable ||
+        (sel && sel.rangeCount > 0 && !sel.isCollapsed && sel.anchorNode?.parentElement?.closest('[contenteditable="true"]'));
+
+      if (!hasEditableFocus && cmd !== "undo" && cmd !== "redo") {
+        toast("Toca primero un párrafo para editarlo");
+        return;
+      }
       try {
         document.execCommand(cmd, false, value);
+        updateEditToolbarState();
       } catch (e) {
-        console.warn("No se pudo aplicar formato:", cmd, e);
+        toast("Selecciona texto para aplicar formato");
       }
     }
 
@@ -2370,11 +2424,8 @@
           if (state.editMode) {
             if (!el.dataset.origText) el.dataset.origText = el.textContent;
             el.setAttribute("spellcheck", "false");
-            // Evitar que el teclado salte al hacer scroll: solo activar edición con un toque limpio (sin arrastrar)
             if (!el.dataset.tapBound) {
               el.dataset.tapBound = "1";
-              let startY = 0;
-              el.addEventListener("touchstart", (ev) => { startY = ev.touches[0].clientY; }, { passive: true });
               el.addEventListener("click", (ev) => {
                 if (!state.editMode) return;
                 if (ev.type === "click" && el.getAttribute("contenteditable") !== "true") {
@@ -2383,6 +2434,7 @@
                   });
                   el.setAttribute("contenteditable", "true");
                   el.focus();
+                  updateEditToolbarState();
                 }
               });
             }
@@ -2390,7 +2442,7 @@
             el.removeAttribute("contenteditable");
           }
         });
-        toast(state.editMode ? "Toca un párrafo para editarlo (sin abrir el teclado al hacer scroll)" : "Edición pausada");
+        toast(state.editMode ? "Toca un párrafo para editarlo (la barra está fija arriba)" : "Edición pausada");
       }
     }
 
