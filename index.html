@@ -1068,6 +1068,7 @@
         }
         if (window.lucide) lucide.createIcons();
       } catch (err) {
+        document.getElementById("measureBox")?.remove();
         if (token !== state.renderToken) return;
         container.innerHTML = `
           <div class="rounded-2xl bg-rose-950/40 border border-rose-500/30 p-6 text-center">
@@ -1401,6 +1402,7 @@
       } else {
         // Paginación A4 forzada y exacta: ninguna hoja puede exceder la altura A4
         const measureBox = document.createElement("div");
+        measureBox.id = "measureBox";
         measureBox.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;z-index:-1;";
         styleTags.forEach((st) => measureBox.appendChild(st.cloneNode(true)));
         document.body.appendChild(measureBox);
@@ -2341,6 +2343,11 @@
       inp.select();
     }
 
+    document.addEventListener("pointerdown", (e) => {
+      const pop = document.getElementById("jumpPopover");
+      if (pop && !pop.contains(e.target) && !e.target.closest("#pageCounterBtn")) pop.classList.add("hidden");
+    });
+
     function clearPagination() {
       if (state.pageObserver) { try { state.pageObserver.disconnect(); } catch {} state.pageObserver = null; }
       if (state.docxResizeObs) { try { state.docxResizeObs.disconnect(); } catch {} state.docxResizeObs = null; }
@@ -2582,7 +2589,8 @@
             else if (cmd === "underline") span.style.textDecoration = "underline";
             else if (cmd === "foreColor") span.style.color = value;
             else if (cmd === "hiliteColor") span.style.backgroundColor = value;
-            range.surroundContents(span);
+            span.appendChild(range.extractContents());
+            range.insertNode(span);
           }
         }
         updateEditToolbarState();
@@ -2677,6 +2685,7 @@
 
     function bindEditable(el) {
       el.setAttribute("spellcheck", "false");
+      el.setAttribute("contenteditable", "true");
       if (el.dataset.tapBound) return;
       el.dataset.tapBound = "1";
       el.addEventListener("beforeinput", (ev) => {
@@ -2690,12 +2699,11 @@
       el.addEventListener("keydown", (ev) => {
         if (ev.key === "Backspace" && joinWithPrevious(el)) ev.preventDefault();
       });
-      el.addEventListener("click", () => startEditing(el));
+      el.addEventListener("focus", updateEditToolbarState);
     }
 
     function startEditing(el) {
-      if (!state.editMode || !el || el.isContentEditable) return;
-      document.querySelectorAll('[data-tap-bound][contenteditable="true"]').forEach((o) => o.removeAttribute("contenteditable"));
+      if (!state.editMode || !el) return;
       el.setAttribute("contenteditable", "true");
       el.focus();
       updateEditToolbarState();
