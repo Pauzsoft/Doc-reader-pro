@@ -1228,25 +1228,20 @@
       const totalSheets = Math.max(1, validSections.length);
       const sheets = [];
 
-      // Verificar si docx-preview devolvió 1 sola sección gigante (más alta que 1 hoja A4)
-      let isSingleTallSection = false;
-      if (validSections.length === 1) {
-        const ref = validSections[0];
-        const refW = parseFloat(getComputedStyle(ref).width) || ref.offsetWidth || 794;
-        const a4H = Math.round(refW * 1.4142);
-        const realH = Math.max(
-          ref.scrollHeight || 0,
-          ref.offsetHeight || 0,
-          ref.getBoundingClientRect().height || 0
-        );
-        if (realH > a4H * 1.04) {
-          isSingleTallSection = true;
-        }
-      } else if (validSections.length === 0 && mount.scrollHeight > 1160) {
-        isSingleTallSection = true;
-      }
+      // Verificar si alguna sección supera la altura real de una hoja A4
+      const isSectionTooTall = (sec) => {
+        if (!sec) return false;
+        const w = parseFloat(getComputedStyle(sec).width) || sec.offsetWidth || 794;
+        const a4H = Math.round(w * 1.4142);
+        const realH = Math.max(sec.scrollHeight || 0, sec.offsetHeight || 0, sec.getBoundingClientRect().height || 0);
+        return realH > a4H * 1.05;
+      };
 
-      if (validSections.length > 1 || (validSections.length === 1 && !isSingleTallSection)) {
+      const needsManualSplit =
+        validSections.length === 0 ||
+        validSections.some((sec) => isSectionTooTall(sec));
+
+      if (!needsManualSplit) {
         validSections.forEach((sec, idx) => {
           enhanceTocLeaders(sec);
           const sheetNum = idx + 1;
@@ -1329,71 +1324,84 @@
         setupPagination(sheets.map((s) => s.card));
         enableSwipeNavigation(deck);
       } else {
+        // Paginación A4 forzada y exacta: ninguna hoja puede exceder la altura A4
         const measureBox = document.createElement("div");
         measureBox.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;z-index:-1;";
         document.body.appendChild(measureBox);
 
         const refSec = validSections[0] || rawSectionsAll[0];
         const refCS = refSec ? getComputedStyle(refSec) : null;
-        const natW = Math.max(580, Math.min(900, Math.round((refSec && parseFloat(refCS.width)) || 794)));
+        const natW = Math.max(580, Math.min(820, Math.round((refSec && parseFloat(refCS.width)) || 794)));
         const natH = Math.round(natW * 1.4142);
 
-        const padT = refCS ? (parseFloat(refCS.paddingTop) || 56) : 56;
-        const padR = refCS ? (parseFloat(refCS.paddingRight) || 48) : 48;
-        const padB = refCS ? (parseFloat(refCS.paddingBottom) || 56) : 56;
-        const padL = refCS ? (parseFloat(refCS.paddingLeft) || 48) : 48;
-        const maxBodyH = Math.max(480, natH - padT - padB - 24);
+        const padT = refCS ? Math.min(80, Math.max(36, parseFloat(refCS.paddingTop) || 56)) : 56;
+        const padR = refCS ? Math.min(80, Math.max(32, parseFloat(refCS.paddingRight) || 48)) : 48;
+        const padB = refCS ? Math.min(80, Math.max(36, parseFloat(refCS.paddingBottom) || 56)) : 56;
+        const padL = refCS ? Math.min(80, Math.max(32, parseFloat(refCS.paddingLeft) || 48)) : 48;
+        const contentW = Math.max(320, natW - padL - padR);
+        const maxBodyH = Math.max(600, natH - padT - padB - 16);
 
         const pagePayloads = [];
         const createPagePayload = () => {
           const pageEl = document.createElement("section");
-          pageEl.className = refSec ? refSec.className : "docx";
-          pageEl.style.cssText = `width:${natW}px;min-height:${natH}px;padding:${padT}px ${padR}px ${padB}px ${padL}px;background:#ffffff;color:#0f172a;box-sizing:border-box;position:relative;overflow:hidden;`;
+          pageEl.className = "docx";
+          pageEl.style.cssText = `width:${natW}px;height:${natH}px;padding:${padT}px ${padR}px ${padB}px ${padL}px;background:#ffffff;color:#0f172a;box-sizing:border-box;position:relative;overflow:hidden;`;
           const contentWrap = document.createElement("div");
           contentWrap.className = "docx-page-content";
+          contentWrap.style.cssText = `width:${contentW}px;margin:0;padding:0;`;
           pageEl.appendChild(contentWrap);
           measureBox.appendChild(pageEl);
           return { pageEl, contentWrap, usedH: 0, count: 0 };
         };
 
+        // Recolectar bloques de contenido reales (párrafos, títulos, listas, tablas, imágenes)
         const sourceNodes = [];
+        const leafTags = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "TABLE", "UL", "OL", "PRE", "BLOCKQUOTE", "HR", "IMG", "SVG"]);
         const collectBlocks = (root) => {
           if (!root) return;
           Array.from(root.children).forEach((ch) => {
             const tag = ch.tagName;
             if (tag === "STYLE" || tag === "SCRIPT" || tag === "HEADER" || tag === "FOOTER") return;
-            // Bajar recursivamente si docx-preview agrupó todo dentro de contenedores
-            if ((tag === "ARTICLE" || tag === "DIV" || tag === "MAIN" || tag === "SECTION") && ch.children.length > 0) {
-              const chH = ch.getBoundingClientRect().height || ch.scrollHeight || 0;
-              if (ch.children.length > 1 || chH > maxBodyH * 0.9) {
-                collectBlocks(ch);
-                return;
-              }
+            if (leafTags.has(tag)) {
+              sourceNodes.push(ch);
+              return;
             }
-            sourceNodes.push(ch);
+            if (ch.children && ch.children.length > 0) {
+              collectBlocks(ch);
+            } else if ((ch.textContent || "").trim().length > 0) {
+              sourceNodes.push(ch);
+            }
           });
         };
-        collectBlocks(refSec || mount);
+
+        if (validSections.length > 0) {
+          validSections.forEach((sec) => collectBlocks(sec));
+        } else {
+          collectBlocks(mount);
+        }
 
         let cur = createPagePayload();
         pagePayloads.push(cur);
 
         for (const el of sourceNodes) {
           const clone = el.cloneNode(true);
-          const probe = clone.cloneNode(true);
-          probe.style.width = `${Math.max(200, natW - padL - padR)}px`;
-          cur.contentWrap.appendChild(probe);
-          const rect = probe.getBoundingClientRect();
-          const elH = Math.max(18, (rect.height || probe.offsetHeight || 24));
-          cur.contentWrap.removeChild(probe);
+          cur.contentWrap.appendChild(clone);
 
-          if (cur.usedH + elH > maxBodyH && cur.count > 0) {
+          // Medición real usando la altura del contenedor interno con el ancho exacto A4
+          const curH = Math.max(cur.contentWrap.scrollHeight, cur.contentWrap.getBoundingClientRect().height);
+
+          if (curH > maxBodyH && cur.count > 0) {
+            // Quitar el bloque que desbordó, crear nueva hoja y pegarlo ahí
+            cur.contentWrap.removeChild(clone);
             cur = createPagePayload();
             pagePayloads.push(cur);
+            cur.contentWrap.appendChild(clone);
+            cur.usedH = Math.max(cur.contentWrap.scrollHeight, cur.contentWrap.getBoundingClientRect().height);
+            cur.count = 1;
+          } else {
+            cur.usedH = curH;
+            cur.count++;
           }
-          cur.contentWrap.appendChild(clone);
-          cur.usedH += elH;
-          cur.count++;
         }
 
         if (pagePayloads.length > 1 && pagePayloads[pagePayloads.length - 1].count === 0) {
@@ -1440,14 +1448,12 @@
 
         const layoutSheets = () => {
           const availW = Math.max(240, (deck.clientWidth || window.innerWidth - 20) - 12);
-          sheets.forEach(({ body, frame, pageEl, natW: w, natH: h }) => {
-            frame.style.transform = "none";
-            const realH = Math.max(h, pageEl.scrollHeight || pageEl.offsetHeight || h);
+          sheets.forEach(({ body, frame, natW: w, natH: h }) => {
             const scale = Math.min(1, availW / w);
             frame.style.width = `${w}px`;
-            frame.style.height = `${realH}px`;
+            frame.style.height = `${h}px`;
             frame.style.transform = scale < 1 ? `scale(${scale})` : "none";
-            body.style.height = `${Math.ceil(realH * scale) + 20}px`;
+            body.style.height = `${Math.ceil(h * scale) + 20}px`;
             body.style.paddingTop = "10px";
           });
         };
@@ -2521,16 +2527,36 @@
         const container = document.getElementById("viewerContainer");
         const changes = [];
         container.querySelectorAll(getEditableSelector(state.ext)).forEach((el) => {
-          const orig = (el.dataset.origText || "").replace(/\r\n/g, "\n").trim();
+          const orig = (el.dataset.origText || "").replace(/\r\n/g, "\n").replace(/\u00a0/g, " ").trim();
           const rawNow = (el.innerText !== undefined ? el.innerText : el.textContent) || "";
-          const now = rawNow.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-          if (orig && now !== orig) changes.push({ orig, now });
+          const now = rawNow.replace(/\r\n/g, "\n").replace(/\u00a0/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+
+          const html = el.innerHTML || "";
+          const isBold = Boolean(
+            el.querySelector("b, strong, [style*='font-weight: 700'], [style*='font-weight:700'], [style*='font-weight: bold'], [style*='font-weight:bold']") ||
+            el.style.fontWeight === "700" || el.style.fontWeight === "bold"
+          );
+          const isItalic = Boolean(
+            el.querySelector("i, em, [style*='font-style: italic'], [style*='font-style:italic']") ||
+            el.style.fontStyle === "italic"
+          );
+          const isUnderline = Boolean(
+            el.querySelector("u, [style*='text-decoration: underline'], [style*='text-decoration:underline']") ||
+            (el.style.textDecoration || "").includes("underline")
+          );
+          const hasFormat = isBold || isItalic || isUnderline;
+
+          if (orig && (now !== orig || hasFormat)) {
+            changes.push({ orig, now, isBold, isItalic, isUnderline });
+          }
         });
 
         if (!changes.length) {
-          toast("No hay cambios de texto para guardar");
+          toast("No hay cambios de texto ni formato para guardar");
           return;
         }
+
+        const normalizeForMatch = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
         const toXmlWithBreaks = (text, ext) => {
           const lines = text.split("\n");
@@ -2552,16 +2578,71 @@
             if (!entry) continue;
             let xml = await entry.async("text");
             let modified = false;
-            for (const ch of changes) {
-              const escOrig = xmlEscape(ch.orig);
-              const escNow = toXmlWithBreaks(ch.now, state.ext);
-              if (xml.includes(escOrig)) {
-                xml = xml.replace(escOrig, escNow);
-                modified = true;
-                applied++;
+
+            if (state.ext === "docx") {
+              // Parsear word/document.xml para encontrar párrafos <w:p> aunque el texto esté dividido en varios <w:r>
+              const xmlDoc = new DOMParser().parseFromString(xml, "application/xml");
+              const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+              const paragraphs = Array.from(xmlDoc.getElementsByTagName("w:p"));
+
+              for (const ch of changes) {
+                const targetNorm = normalizeForMatch(ch.orig);
+                for (const wp of paragraphs) {
+                  const tNodes = Array.from(wp.getElementsByTagName("w:t"));
+                  if (!tNodes.length) continue;
+                  const fullText = normalizeForMatch(tNodes.map((t) => t.textContent || "").join(""));
+                  if (!fullText || fullText !== targetNorm) continue;
+
+                  // Actualizar el texto en el primer <w:t> y limpiar los demás si el texto cambió
+                  if (ch.now !== ch.orig) {
+                    tNodes[0].textContent = ch.now;
+                    tNodes[0].setAttribute("xml:space", "preserve");
+                    for (let i = 1; i < tNodes.length; i++) tNodes[i].textContent = "";
+                  }
+
+                  // Aplicar negrita, cursiva y subrayado en <w:rPr>
+                  const runs = Array.from(wp.getElementsByTagName("w:r"));
+                  for (const wr of runs) {
+                    let rPr = wr.getElementsByTagName("w:rPr")[0];
+                    if (!rPr) {
+                      rPr = xmlDoc.createElementNS(W_NS, "w:rPr");
+                      wr.insertBefore(rPr, wr.firstChild);
+                    }
+                    if (ch.isBold && !rPr.getElementsByTagName("w:b")[0]) {
+                      rPr.appendChild(xmlDoc.createElementNS(W_NS, "w:b"));
+                    }
+                    if (ch.isItalic && !rPr.getElementsByTagName("w:i")[0]) {
+                      rPr.appendChild(xmlDoc.createElementNS(W_NS, "w:i"));
+                    }
+                    if (ch.isUnderline && !rPr.getElementsByTagName("w:u")[0]) {
+                      const uEl = xmlDoc.createElementNS(W_NS, "w:u");
+                      uEl.setAttribute("w:val", "single");
+                      rPr.appendChild(uEl);
+                    }
+                  }
+
+                  modified = true;
+                  applied++;
+                  break;
+                }
               }
+
+              if (modified) {
+                xml = new XMLSerializer().serializeToString(xmlDoc);
+                zip.file(p, xml);
+              }
+            } else {
+              for (const ch of changes) {
+                const escOrig = xmlEscape(ch.orig);
+                const escNow = toXmlWithBreaks(ch.now, state.ext);
+                if (xml.includes(escOrig)) {
+                  xml = xml.replace(escOrig, escNow);
+                  modified = true;
+                  applied++;
+                }
+              }
+              if (modified) zip.file(p, xml);
             }
-            if (modified) zip.file(p, xml);
           }
 
           const mime = state.ext === "docx"
